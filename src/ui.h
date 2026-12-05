@@ -15,6 +15,8 @@ LGFX_Sprite sprBpm(&tft);
 LGFX_Sprite sprBeat(&tft);
 Preferences prefs;
 String netInfo = "";
+String pageUrl = "";               // indirizzo della pagina del pannello
+bool   apMode  = false;            // true se il pannello ha creato la sua rete
 bool syncFromGithub(bool force);   // in github_sync.h
 extern String syncMsg;
 
@@ -39,7 +41,8 @@ const uint16_t C_SEL    = rgb(50, 85, 150);
 #define F_L  (&fonts::FreeSansBold18pt7b)
 
 // ---------------- schermate e pulsanti ----------------
-enum ScreenId { SCR_MAIN, SCR_LIB, SCR_PL, SCR_PICK, SCR_EDIT, SCR_KBD, SCR_LIVE };
+enum ScreenId { SCR_MAIN, SCR_LIB, SCR_PL, SCR_PICK, SCR_EDIT, SCR_KBD, SCR_LIVE, SCR_QR };
+ScreenId qrReturn = SCR_MAIN;
 ScreenId screen = SCR_MAIN;
 
 enum BtnId : uint8_t {
@@ -50,7 +53,7 @@ enum BtnId : uint8_t {
   B_PL_PLAY, B_PL_ADD, B_PL_MUP, B_PL_MDOWN, B_PL_REMOVE, B_PICK_DONE,
   B_ED_NAME, B_ED_BPM, B_ED_SIG, B_ED_SUB, B_ED_SAVE,
   B_KEY, B_KBD_OK, B_KBD_BS, B_KBD_SHIFT, B_KBD_SPACE,
-  B_LIVE, B_LIVE_EXIT, B_GHSYNC
+  B_LIVE, B_LIVE_EXIT, B_GHSYNC, B_QR
 };
 
 struct Btn { int16_t x, y, w, h; uint8_t id; int16_t arg; };
@@ -217,7 +220,9 @@ void drawMain() {
   text("METRONOMO", 16, 30, F_L, C_ACCENT);
   button(250, 6, 180, 44, "+ Salva brano", C_PANEL2, B_SAVESONG, 0, F_SB);
   button(440, 6, 120, 44, "LIVE", C_ACCENT, B_LIVE, 0, F_MB, C_BG);
-  text(fit(netInfo, 220, F_S), 790, 30, F_S, C_MUTED, textdatum_t::middle_right);
+  String addr = pageUrl; addr.replace("http://", "");
+  button(570, 6, 220, 44, fit(String("QR  ") + (apMode ? String("rete ") + AP_SSID : addr), 200, F_SB),
+         C_PANEL2, B_QR, 0, F_SB);
 
   button(10, 95, 70, 90, "-5", C_PANEL2, B_BPM, -5);
   button(85, 95, 70, 90, "-1", C_PANEL2, B_BPM, -1);
@@ -297,6 +302,7 @@ String delLabel() { return millis() < delPendingUntil ? "Conferma?" : "Elimina";
 void drawLib() {
   canvas.fillScreen(C_BG);
   topBar("Libreria", true);
+  button(700, 6, 90, 44, "QR", C_PANEL2, B_QR, 0, F_MB);
   button(380, 6, 150, 44, "Brani", libTab == 0 ? C_ACCENT : C_PANEL2, B_TAB_SONGS, 0, F_MB,
          libTab == 0 ? C_BG : C_TEXT);
   button(540, 6, 150, 44, "Playlist", libTab == 1 ? C_ACCENT : C_PANEL2, B_TAB_PL, 0, F_MB,
@@ -446,6 +452,33 @@ void drawLive() {
 }
 
 // ============================================================
+//  QR CODE: inquadrali con la fotocamera del telefono
+//  - stessa rete:   pagina del pannello  +  pagina online
+//  - rete propria:  collegati alla rete  +  pagina del pannello
+// ============================================================
+void drawQrBox(int x, const String& data, const String& title, const String& sub) {
+  canvas.fillRoundRect(x, 70, 340, 320, 14, C_WHITE);
+  canvas.qrcode(data.c_str(), x + 30, 80, 280, 2);        // la versione cresce da sola
+  text(fit(title, 360, F_MB), x + 170, 416, F_MB, C_TEXT, textdatum_t::middle_center);
+  text(fit(sub, 360, F_S), x + 170, 450, F_S, C_MUTED, textdatum_t::middle_center);
+}
+
+void drawQr() {
+  canvas.fillScreen(C_BG);
+  topBar("Inquadra col telefono", true);
+  if (apMode) {
+    drawQrBox(40,  String("WIFI:T:WPA;S:") + AP_SSID + ";P:" + AP_PASS + ";;", "1. Collegati alla rete",
+              String(AP_SSID) + "  (password " + AP_PASS + ")");
+    drawQrBox(420, pageUrl, "2. Apri la pagina", pageUrl);
+  } else {
+    drawQrBox(40,  pageUrl, "Pagina del pannello", pageUrl + "  (stessa rete Wi-Fi)");
+    drawQrBox(420, ONLINE_URL, "Pagina online", "prepara a casa, pubblica su GitHub");
+  }
+  // tocca un punto qualsiasi per chiudere
+  btns.push_back({0, 56, 800, 424, B_BACK, 0});
+}
+
+// ============================================================
 //  DISEGNO GENERALE
 // ============================================================
 void drawScreen() {
@@ -458,6 +491,7 @@ void drawScreen() {
     case SCR_EDIT: drawEdit(); break;
     case SCR_KBD:  drawKbd();  break;
     case SCR_LIVE: drawLive(); break;
+    case SCR_QR:   drawQr();   break;
   }
   canvas.pushSprite(0, 0);
   if (screen == SCR_MAIN) { drawBpmSprite(); drawBeatSprite(); }
@@ -534,6 +568,9 @@ void onButton(Btn b) {
     }
     case B_LIB:   libTab = 0; goScreen(SCR_LIB); break;
     case B_LIVE:      goScreen(SCR_LIVE); break;
+    case B_QR:
+      qrReturn = screen; screen = SCR_QR; drawScreen();
+      break;
     case B_GHSYNC:
       hint = "Scarico da GitHub..."; drawScreen();
       syncFromGithub(true);
@@ -566,7 +603,8 @@ void onButton(Btn b) {
     case B_TAB_SONGS: libTab = 0; goScreen(SCR_LIB); break;
     case B_TAB_PL:    libTab = 1; goScreen(SCR_LIB); break;
     case B_BACK:
-      if (screen == SCR_KBD) { screen = (kbdTarget == KB_SONG_NAME) ? SCR_EDIT : SCR_LIB; drawScreen(); }
+      if (screen == SCR_QR) { int keep = openPl; goScreen(qrReturn); openPl = keep; }
+      else if (screen == SCR_KBD) { screen = (kbdTarget == KB_SONG_NAME) ? SCR_EDIT : SCR_LIB; drawScreen(); }
       else if (screen == SCR_EDIT) goScreen(editReturn);
       else if (screen == SCR_PL) { libTab = 1; goScreen(SCR_LIB); }
       else if (screen == SCR_PICK) { int keep = openPl; goScreen(SCR_PL); openPl = keep; }

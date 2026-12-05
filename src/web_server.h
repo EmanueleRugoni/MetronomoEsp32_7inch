@@ -37,11 +37,14 @@ void setupWeb() {
   while (wifiMulti.run() != WL_CONNECTED && millis() - t0 < WIFI_TIMEOUT_MS) delay(250);
 
   if (WiFi.status() == WL_CONNECTED) {
-    netInfo = "http://" + WiFi.localIP().toString();
+    pageUrl = "http://" + WiFi.localIP().toString();
+    netInfo = pageUrl;
   } else {
     WiFi.mode(WIFI_AP);
     WiFi.softAP(AP_SSID, AP_PASS);
-    netInfo = String("Rete ") + AP_SSID + "  http://192.168.4.1";
+    apMode  = true;
+    pageUrl = "http://" + WiFi.softAPIP().toString();
+    netInfo = String("Rete ") + AP_SSID + "  " + pageUrl;
   }
   if (MDNS.begin(MDNS_NAME)) MDNS.addService("http", "tcp", 80);
 

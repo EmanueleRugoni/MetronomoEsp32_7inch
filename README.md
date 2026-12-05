@@ -18,6 +18,9 @@
 - **LIVE**: modalità concerto a tutto schermo. Il battere diventa tutto bianco, gli altri battiti un rettangolo bianco al 60%. I comandi restano in basso, scuri.
 
 ## Pagina web
+Il modo più rapido: tocca l'indirizzo in alto nella schermata principale, oppure **QR** in Libreria, e inquadra il QR code con la fotocamera del telefono.
+Se il pannello ha creato la sua rete, il primo QR collega il telefono alla rete e il secondo apre la pagina.
+
 Apri l'indirizzo mostrato in alto a destra sul pannello (oppure `http://metronomo.local`).
 Se il Wi-Fi non c'è, il pannello crea la rete **Metronomo** (password `metronomo`) e la pagina è su `http://192.168.4.1`.
 

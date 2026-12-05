@@ -14,6 +14,7 @@
 #define AP_SSID       "Metronomo"
 #define AP_PASS       "metronomo"      // almeno 8 caratteri
 #define MDNS_NAME     "metronomo"      // -> http://metronomo.local
+#define ONLINE_URL    "https://emanuelerugoni.github.io/MetronomoEsp32_7inch/"
 
 // ---- Libreria da GitHub: all'avvio il pannello scarica docs/library.json
 //      (pubblicata dalla pagina web) e la usa se e' cambiata ----
