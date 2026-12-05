@@ -49,3 +49,7 @@ Se modifichi la pagina, rigenera `src/web_page.h` con `python3 tools/make_page.p
 - `sig` (misura): 2/4 3/4 4/4 5/4 6/8 7/8 9/8 12/8
 - `sub` (suddivisione): 1–4
 - `acc` (accenti, facoltativo): un carattere per battito; 2 = accento, 1 = normale, 0 = muto
+
+## Compilazione automatica
+A ogni modifica su `main` GitHub compila il firmware (scheda **Actions** del repository).
+Se la compilazione va a buon fine, in fondo alla pagina dell'esecuzione trovi **firmware-crowpanel7**, con i file `.bin` pronti da scaricare.

@@ -1,0 +1,44 @@
+name: Compila firmware
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'docs/library.json'   # la libreria pubblicata dalla pagina non richiede una compilazione
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: pio-${{ runner.os }}-${{ hashFiles('platformio.ini') }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Installa PlatformIO
+        run: pip install platformio
+
+      - name: Compila
+        run: pio run -e crowpanel7
+
+      - name: Pagina web allineata a web/index.html
+        run: |
+          python3 tools/make_page.py
+          git diff --exit-code src/web_page.h || (echo "Esegui python3 tools/make_page.py e fai commit di src/web_page.h"; exit 1)
+
+      - name: Firmware scaricabile
+        uses: actions/upload-artifact@v4
+        with:
+          name: firmware-crowpanel7
+          path: |
+            .pio/build/crowpanel7/firmware.bin
+            .pio/build/crowpanel7/bootloader.bin
+            .pio/build/crowpanel7/partitions.bin
