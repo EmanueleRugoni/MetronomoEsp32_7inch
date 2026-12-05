@@ -1,0 +1,11 @@
+{
+  "songs": [
+    {"id": 1, "name": "Esempio - Ballad", "bpm": 72, "sig": "4/4", "sub": 1},
+    {"id": 2, "name": "Esempio - Valzer", "bpm": 96, "sig": "3/4", "sub": 1},
+    {"id": 3, "name": "Esempio - Shuffle", "bpm": 120, "sig": "12/8", "sub": 1},
+    {"id": 4, "name": "Esempio - Up tempo", "bpm": 140, "sig": "4/4", "sub": 2}
+  ],
+  "playlists": [
+    {"name": "Prove", "songs": [1, 2, 3, 4]}
+  ]
+}
