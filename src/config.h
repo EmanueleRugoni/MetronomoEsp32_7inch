@@ -27,5 +27,16 @@
 #define I2S_DOUT      17
 #define SAMPLE_RATE   22050
 
+// ---- Uscita di linea per il mixer: DAC PCM5102 collegato allo slot microSD
+//      tramite un adattatore "microSD sniffer" (nessuna saldatura).
+//      Lo slot microSD non e' usato dal progetto: i suoi pin sono liberi.
+//        DAC BCK -> CLK/SCK (IO12)   DAC LCK -> DAT3/CS (IO10)   DAC DIN -> CMD/DI (IO11)
+//        DAC SCK -> GND              DAC VIN -> VCC 3,3 V        DAC GND -> GND
+#define LINE_OUT        1        // 0 se il DAC non e' collegato
+#define LO_BCLK         12
+#define LO_LRCK         10
+#define LO_DOUT         11
+#define LINE_OUT_LEVEL  80       // livello fisso in %: il volume si regola sul mixer
+
 // ---- Display ----
 #define PIN_BACKLIGHT 2

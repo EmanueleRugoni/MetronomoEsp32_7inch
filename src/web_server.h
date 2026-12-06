@@ -6,7 +6,7 @@
 //    POST /api/library      sostituisce la libreria (JSON nel corpo)
 //    GET  /api/state        stato di riproduzione
 //    POST /api/cmd?c=...    toggle | start | stop | next | prev
-//                           bpm&v=120 | song&v=<id> | play&pl=<n>&pos=<n> | live&v=1/0 | sync (scarica da GitHub)
+//                           bpm&v=120 | song&v=<id> | play&pl=<n>&pos=<n> | live&v=1/0 | sync (scarica da GitHub) | out&v=0/1/2 (sala+mixer / sala / mixer)
 // ============================================================
 #include <WiFi.h>
 #include <WiFiMulti.h>
@@ -97,6 +97,7 @@ void setupWeb() {
       JsonDocument d; stateJson(d); d["msg"] = syncMsg; sendJson(d);
       return;
     }
+    else if (c == "out")    { S.outMode = constrain(v, 0, OUT_COUNT - 1); saveAudioPrefs(); }
     else if (c == "live")   screen = v ? SCR_LIVE : SCR_MAIN;   // modalita' concerto on/off
     else { server.send(400, "text/plain", "Comando sconosciuto"); return; }
     uiNeedsRedraw = true;

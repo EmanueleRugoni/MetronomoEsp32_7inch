@@ -10,6 +10,9 @@
 
 enum SoundId { SND_WOOD, SND_CLAVE, SND_BEEP, SND_COWBELL, SND_COUNT };
 const char* const SOUND_NAMES[SND_COUNT] = {"Legno", "Clave", "Beep", "Campanaccio"};
+// Dove va il click: altoparlante del pannello, uscita mixer o entrambi
+enum OutMode { OUT_BOTH, OUT_SPEAKER, OUT_MIXER, OUT_COUNT };
+const char* const OUT_NAMES[OUT_COUNT] = {"Sala + Mixer", "Solo sala", "Solo mixer"};
 const char* const SUB_NAMES[5] = {"", "Semplice", "Crome", "Terzine", "Semicrome"};
 
 struct AudioShared {
@@ -20,7 +23,8 @@ struct AudioShared {
   volatile uint8_t  subdiv      = 1;       // 1..4
   volatile uint8_t  accents[12] = {2,1,1,1,1,1,1,1,1,1,1,1}; // 0 muto, 1 normale, 2 accento
   volatile uint8_t  sound       = SND_WOOD;
-  volatile uint8_t  volume      = 70;      // 0..100
+  volatile uint8_t  volume      = 70;      // 0..100 (altoparlante)
+  volatile uint8_t  outMode     = OUT_BOTH;
   volatile uint32_t beatCounter = 0;       // +1 ad ogni battito (per la grafica)
   volatile uint8_t  currentBeat = 0;
   volatile uint8_t  currentSub  = 0;
@@ -74,6 +78,7 @@ static void makeClick(int16_t* buf, int snd, int lvl) {
 static void audioTask(void*) {
   const int N = 128;
   static int16_t out[N * 2];
+  static int16_t lineOut[N * 2];      // uscita mixer
   double   nextTick = 0;
   uint64_t pos = 0;
   int voiceSnd = 0, voiceLvl = 0, voicePos = CLICK_LEN;
@@ -112,13 +117,20 @@ static void audioTask(void*) {
         tickIdx++;
         nextTick += samplesPerTick;
       }
-      int32_t v = 0;
-      if (voicePos < CLICK_LEN) v = (int32_t)clickBuf[voiceSnd][voiceLvl][voicePos++] * S.volume / 100;
-      out[2 * i] = out[2 * i + 1] = (int16_t)v;
+      int32_t raw = 0;
+      if (voicePos < CLICK_LEN) raw = clickBuf[voiceSnd][voiceLvl][voicePos++];
+      const uint8_t mode = S.outMode;
+      int16_t spk  = mode == OUT_MIXER   ? 0 : (int16_t)(raw * S.volume / 100);
+      int16_t line = mode == OUT_SPEAKER ? 0 : (int16_t)(raw * LINE_OUT_LEVEL / 100);
+      out[2 * i] = out[2 * i + 1] = spk;
+      lineOut[2 * i] = lineOut[2 * i + 1] = line;
       pos++;
     }
     size_t written;
     i2s_write(I2S_NUM_0, out, sizeof(out), &written, portMAX_DELAY);
+#if LINE_OUT
+    i2s_write(I2S_NUM_1, lineOut, sizeof(lineOut), &written, portMAX_DELAY);
+#endif
   }
 }
 
@@ -147,6 +159,19 @@ void audioBegin() {
   pins.data_in_num  = I2S_PIN_NO_CHANGE;
   i2s_set_pin(I2S_NUM_0, &pins);
   i2s_zero_dma_buffer(I2S_NUM_0);
+
+#if LINE_OUT
+  // seconda periferica I2S, stesso formato e stessa frequenza: uscita per il DAC del mixer
+  i2s_driver_install(I2S_NUM_1, &cfg, 0, nullptr);
+  i2s_pin_config_t lo = {};
+  lo.mck_io_num   = I2S_PIN_NO_CHANGE;
+  lo.bck_io_num   = LO_BCLK;
+  lo.ws_io_num    = LO_LRCK;
+  lo.data_out_num = LO_DOUT;
+  lo.data_in_num  = I2S_PIN_NO_CHANGE;
+  i2s_set_pin(I2S_NUM_1, &lo);
+  i2s_zero_dma_buffer(I2S_NUM_1);
+#endif
 
   xTaskCreatePinnedToCore(audioTask, "audio", 4096, nullptr, 10, nullptr, 1);
 }

@@ -81,7 +81,7 @@ def main_screen(bpm=104, beats=4, cur=1, acc="2111", sub=2, cursub=1, running=Tr
     s.text("Concerto Natale  3/12",380,402,F_S,C_MUTED,"mm"); s.text("Happy Day",380,440,F_MB,C_TEXT,"mm")
     s.btn(500,378,70,92,">",C_PANEL2,F_L)
     s.btn(590,66,200,62,"Misura  4/4",C_PANEL2); s.btn(590,136,200,62,["","Semplice","Crome","Terzine","Semicrome"][sub],C_PANEL2)
-    s.btn(590,206,200,62,"Legno",C_PANEL2); s.btn(590,276,60,62,"-",C_PANEL2,F_L)
+    s.btn(590,206,98,62,"Legno",C_PANEL2,F_SB); s.btn(692,206,98,62,"Sala + Mixer",C_PANEL2,F_SB); s.btn(590,276,60,62,"-",C_PANEL2,F_L)
     s.text("Vol 70",690,308,F_SB,C_TEXT,"mm"); s.btn(730,276,60,62,"+",C_PANEL2,F_L)
     s.btn(590,346,200,52,"Libreria",C_BLUE); s.btn(590,406,200,64,"STOP" if running else "START",C_RED if running else C_GREEN,F_L)
     if frame:

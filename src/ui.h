@@ -46,7 +46,7 @@ ScreenId qrReturn = SCR_MAIN;
 ScreenId screen = SCR_MAIN;
 
 enum BtnId : uint8_t {
-  B_NONE, B_BPM, B_TAP, B_PREV, B_NEXT, B_SONGINFO, B_SIG, B_SUB, B_SOUND, B_VOLM, B_VOLP,
+  B_NONE, B_BPM, B_TAP, B_PREV, B_NEXT, B_SONGINFO, B_SIG, B_SUB, B_SOUND, B_OUT, B_VOLM, B_VOLP,
   B_LIB, B_RUN, B_SAVESONG, B_BEAT,
   B_BACK, B_TAB_SONGS, B_TAB_PL, B_ROW, B_UP, B_DOWN,
   B_LOAD, B_NEW, B_EDIT, B_DEL, B_OPEN, B_RENAME,
@@ -155,6 +155,7 @@ void saveAudioPrefs() {
   prefs.begin("metro", false);
   prefs.putUChar("snd", S.sound);
   prefs.putUChar("vol", S.volume);
+  prefs.putUChar("out", S.outMode);
   prefs.end();
 }
 
@@ -250,7 +251,13 @@ void drawMain() {
   // colonna destra
   button(590, 66, 200, 62, String("Misura  ") + SIGS[P.sig].label, C_PANEL2, B_SIG, 0, F_MB);
   button(590, 136, 200, 62, SUB_NAMES[S.subdiv], C_PANEL2, B_SUB, 0, F_MB);
+#if LINE_OUT
+  button(590, 206, 98, 62, SOUND_NAMES[S.sound], C_PANEL2, B_SOUND, 0, F_SB);
+  button(692, 206, 98, 62, OUT_NAMES[S.outMode], S.outMode == OUT_MIXER ? C_ACCENT : C_PANEL2, B_OUT, 0, F_SB,
+         S.outMode == OUT_MIXER ? C_BG : C_TEXT);
+#else
   button(590, 206, 200, 62, SOUND_NAMES[S.sound], C_PANEL2, B_SOUND, 0, F_MB);
+#endif
   button(590, 276, 60, 62, "-", C_PANEL2, B_VOLM, 0, F_L);
   text(String("Vol ") + S.volume, 690, 308, F_SB, C_TEXT, textdatum_t::middle_center);
   button(730, 276, 60, 62, "+", C_PANEL2, B_VOLP, 0, F_L);
@@ -558,6 +565,7 @@ void onButton(Btn b) {
     case B_SIG:   applySig((P.sig + 1) % SIG_COUNT, ""); drawScreen(); break;
     case B_SUB:   S.subdiv = S.subdiv % 4 + 1; drawScreen(); break;
     case B_SOUND: S.sound = (S.sound + 1) % SND_COUNT; saveAudioPrefs(); drawScreen(); break;
+    case B_OUT:   S.outMode = (S.outMode + 1) % OUT_COUNT; saveAudioPrefs(); drawScreen(); break;
     case B_VOLM:  S.volume = max(0, S.volume - 10);  saveAudioPrefs(); drawScreen(); break;
     case B_VOLP:  S.volume = min(100, S.volume + 10); saveAudioPrefs(); drawScreen(); break;
     case B_RUN:   toggleRun(); drawScreen(); break;

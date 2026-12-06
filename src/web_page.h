@@ -64,6 +64,7 @@ details{margin-top:12px}summary{cursor:pointer}
     <button id="run" class="go" style="min-width:90px" onclick="cmd('toggle')">Start</button>
   </div>
   <div class="row" style="margin-top:12px;justify-content:center">
+    <select id="outSel" onchange="cmd('out',this.value)" title="Dove va il click"><option value="0">Click: sala + mixer</option><option value="1">Click: solo sala</option><option value="2">Click: solo mixer</option></select>
     <button class="pri" onclick="cmd('live',1)">Modalita' LIVE sul pannello</button>
     <button onclick="cmd('live',0)">Torna alla schermata normale</button>
   </div>
@@ -232,6 +233,7 @@ function renderState(){
   $('nowSong').textContent=st.song||'(nessun brano)';
   $('nowPl').textContent=(st.playlist!==undefined?st.playlist+'  '+(st.pos+1)+'/'+st.count+'  -  ':'')+(st.sig||'')+'  '+(SUBS[st.sub]||'');
   const b=$('run');b.textContent=st.running?'Stop':'Start';b.className=st.running?'del':'go';
+  if(st.outMode!==undefined&&document.activeElement!==$('outSel'))$('outSel').value=st.outMode;
   renderPl();
 }
 

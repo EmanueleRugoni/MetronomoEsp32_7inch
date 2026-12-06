@@ -32,6 +32,7 @@ void setup() {
   prefs.begin("metro", true);
   S.sound  = prefs.getUChar("snd", SND_WOOD) % SND_COUNT;
   S.volume = min(100, (int)prefs.getUChar("vol", 70));
+  S.outMode = prefs.getUChar("out", OUT_BOTH) % OUT_COUNT;
   prefs.end();
 
   // all'avvio: prima playlist, primo brano

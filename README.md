@@ -42,6 +42,22 @@ Senza pannello lavori offline e poi premi "Invia al pannello".
 
 Se modifichi la pagina, rigenera `src/web_page.h` con `python3 tools/make_page.py`.
 
+## Uscita per il mixer (senza saldare)
+Un DAC **PCM5102** collegato allo **slot microSD** tramite un adattatore *microSD sniffer*: lo slot non è usato dal progetto e i suoi pin sono liberi.
+
+| Adattatore microSD | Segnale ESP32 | Modulo PCM5102 |
+|---|---|---|
+| CLK / SCK | IO12 | BCK |
+| DAT3 / CS | IO10 | LCK |
+| CMD / DI (MOSI) | IO11 | DIN |
+| VCC (3,3 V) | – | VIN |
+| GND | – | GND e SCK |
+
+- Sul retro del PCM5102 i ponticelli vanno su **1=L, 2=L, 3=H, 4=L**.
+- Il pulsante accanto a "Suono" sceglie dove va il click: **Sala + Mixer**, **Solo sala** oppure **Solo mixer** (in cuffia ai musicisti, sala silenziosa).
+- L'uscita mixer ha un livello fisso (`LINE_OUT_LEVEL` in `config.h`): il volume si regola sul mixer. Il volume del pannello agisce solo sull'altoparlante.
+- Senza DAC metti `LINE_OUT 0`. Con `LINE_OUT 1` non inserire microSD nello slot.
+
 ## Libreria da GitHub
 - Pagina online (GitHub Pages): https://emanuelerugoni.github.io/MetronomoEsp32_7inch/
 - Da lì prepari brani e playlist e premi **Pubblica su GitHub**: viene aggiornato `docs/library.json`. Serve un token *fine-grained* con permesso Contents: Read and write sul solo questo repository.
