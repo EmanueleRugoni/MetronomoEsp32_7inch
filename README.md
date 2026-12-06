@@ -43,7 +43,7 @@ Senza pannello lavori offline e poi premi "Invia al pannello".
 Se modifichi la pagina, rigenera `src/web_page.h` con `python3 tools/make_page.py`.
 
 ## Uscita per il mixer (senza saldare)
-![Schema collegamenti DAC](docs/preview/schema_dac_microsd.png)
+![Collegamenti ESP32 > DAC > mixer](docs/preview/illustrazione_esp32_dac.png)
 
 Un DAC **PCM5102** collegato allo **slot microSD** tramite un adattatore *microSD sniffer*: lo slot non è usato dal progetto e i suoi pin sono liberi.
 
