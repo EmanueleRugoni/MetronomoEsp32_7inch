@@ -1,5 +1,10 @@
 # Metronomo touch – CrowPanel ESP32-S3 7" (DIS08070H)
 
+## Anteprima
+![Schermate del metronomo](docs/preview/00_anteprima.png)
+
+Le immagini sono ricostruite dal codice dell'interfaccia (stesse coordinate e colori) con `python3 tools/render_preview.py`; servono Pillow e qrcode.
+
 ## Hardware
 - Altoparlante passivo 8 Ω (2–3 W) sul connettore **SPK** (amplificatore NS4168 già sulla scheda).
 - Pin I2S: BCLK 42, LRCK 18, DOUT 17 (`src/config.h`).

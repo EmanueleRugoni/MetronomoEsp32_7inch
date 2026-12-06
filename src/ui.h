@@ -132,10 +132,11 @@ void arrowButton(int x, int y, int w, int h, bool up, uint8_t id) {
   else    canvas.fillTriangle(cx - 14, cy - 8, cx + 14, cy - 8, cx, cy + 12, C_TEXT);
 }
 
-void topBar(const String& title, bool back) {
+// maxW: spazio per il titolo (ridotto solo dove a destra ci sono altri pulsanti)
+void topBar(const String& title, bool back, int maxW = 630) {
   canvas.fillRect(0, 0, 800, 56, C_PANEL);
   if (back) button(8, 6, 130, 44, "< Indietro", C_PANEL2, B_BACK, 0, F_SB);
-  text(fit(title, back ? 220 : 340, F_L), back ? 152 : 16, 30, F_L, C_ACCENT);
+  text(fit(title, back ? maxW : maxW + 130, F_L), back ? 152 : 16, 30, F_L, C_ACCENT);
 }
 
 void actionBtn(int k, const String& label, uint8_t id, uint16_t col = C_PANEL2) {
@@ -218,7 +219,7 @@ void drawMain() {
   canvas.fillScreen(C_BG);
   canvas.fillRect(0, 0, 800, 56, C_PANEL);
   text("METRONOMO", 16, 30, F_L, C_ACCENT);
-  button(250, 6, 180, 44, "+ Salva brano", C_PANEL2, B_SAVESONG, 0, F_SB);
+  button(264, 6, 166, 44, "+ Salva brano", C_PANEL2, B_SAVESONG, 0, F_SB);
   button(440, 6, 120, 44, "LIVE", C_ACCENT, B_LIVE, 0, F_MB, C_BG);
   String addr = pageUrl; addr.replace("http://", "");
   button(570, 6, 220, 44, fit(String("QR  ") + (apMode ? String("rete ") + AP_SSID : addr), 200, F_SB),
@@ -301,7 +302,7 @@ String delLabel() { return millis() < delPendingUntil ? "Conferma?" : "Elimina";
 
 void drawLib() {
   canvas.fillScreen(C_BG);
-  topBar("Libreria", true);
+  topBar("Libreria", true, 220);
   button(700, 6, 90, 44, "QR", C_PANEL2, B_QR, 0, F_MB);
   button(380, 6, 150, 44, "Brani", libTab == 0 ? C_ACCENT : C_PANEL2, B_TAB_SONGS, 0, F_MB,
          libTab == 0 ? C_BG : C_TEXT);
@@ -348,7 +349,7 @@ void drawPl() {
 
 void drawPick() {
   canvas.fillScreen(C_BG);
-  topBar("Aggiungi brani", true);
+  topBar("Aggiungi brani", true, 470);
   button(640, 6, 150, 44, "Fine", C_GREEN, B_PICK_DONE, 0, F_MB);
   drawList(lib.songs.size(), [](int i, int x, int y) { songRow(lib.songs[i], x, y); },
            "Libreria vuota");
