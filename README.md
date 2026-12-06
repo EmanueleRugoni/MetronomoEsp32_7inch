@@ -42,6 +42,11 @@ Senza pannello lavori offline e poi premi "Invia al pannello".
 
 Se modifichi la pagina, rigenera `src/web_page.h` con `python3 tools/make_page.py`.
 
+## Case stampabile 3D
+Case per Creality K1 con altoparlante, DAC e attacco per asta microfonica 5/8": vedi [case/README.md](case/README.md).
+
+![Case](case/preview/00_anteprima_case.png)
+
 ## Uscita per il mixer (senza saldare)
 ![Collegamenti ESP32 > DAC > mixer](docs/preview/illustrazione_esp32_dac.png)
 
