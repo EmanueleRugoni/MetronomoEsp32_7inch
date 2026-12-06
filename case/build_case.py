@@ -191,30 +191,33 @@ def part_B():
         b = b - cyl_z(x, y, Z_BACK_IN - 7, M3_PILOT, 20)
     return b
 
-MCX, MCY = IW / 2, IH / 2 - 6        # centro attacco (leggermente in basso: baricentro col mento)
+MCX, MCY = IW / 2, IH / 2 - 6        # centro piastra (leggermente in basso: baricentro col mento)
 MP_W, MP_H = 56.0, 46.0
 MOUNT_HOLES = [(MCX + sx * 21, MCY + sy * 16) for sx in (-1, 1) for sy in (-1, 1)]
+HINGE = 20.0           # distanza dell'asse dello snodo dalla faccia della piastra
+HINGE_BELOW = 10.0     # l'asse sta 10 mm sotto il centro della piastra: la linguetta lavora libera sotto
+LUG_R = 12.0           # raggio alette / linguetta
+HINGE_Y = MCY - HINGE_BELOW
 
 # ====================== C: PIASTRA CON ALETTE ========================
 def part_C():
-    # stampata in piano: z=0 appoggio sul retro del case
-    plate = rbox(-MP_W / 2, -MP_H / 2, 0, MP_W, MP_H, 5, 5)
+    # coordinate locali: (0,0) = proiezione dell'asse dello snodo sulla piastra; z=0 appoggio sul case
+    plate = rbox(-MP_W / 2, -MP_H / 2 + HINGE_BELOW, 0, MP_W, MP_H, 5, 5)
     for (x, y) in MOUNT_HOLES:
-        hx, hy = x - MCX, y - MCY
+        hx, hy = x - MCX, y - HINGE_Y
         plate = plate - cyl_z(hx, hy, -1, M3_CLEAR, 10) - Manifold.cylinder(1.8, M3_CLEAR / 2, 3.3).translate([hx, hy, 5 - 1.8 + 0.01])
-    lug_h, lug_len = 30.0, 30.0
     lugs = []
     for sx in (-1, 1):
         x0 = sx * (LUG_GAP / 2) + (0 if sx > 0 else -LUG_T)
-        lug = box(x0, -lug_h / 2, 4, LUG_T, lug_h, lug_len - 15) + cyl_x(x0, 0, 4 + lug_len - 15, lug_h, LUG_T)
-        lug = lug - cyl_x(x0 - 1, 0, 4 + lug_len - 15, M6, LUG_T + 2)
+        lug = box(x0, -LUG_R, 4, LUG_T, 2 * LUG_R, 5 + HINGE - 4) + cyl_x(x0, 0, 5 + HINGE, 2 * LUG_R, LUG_T)
+        lug = lug - cyl_x(x0 - 1, 0, 5 + HINGE, M6, LUG_T + 2)
         lugs.append(lug)
     return plate + union(lugs)
 
 # =================== D: SNODO CON FILETTO 5/8"-27 ====================
 def thread_solid(major_d, pitch, length, depth):
     """Vite (filetto destro) come estrusione con torsione di un profilo polare."""
-    n = 180
+    n = 96
     r_maj = major_d / 2
     pts = []
     for i in range(n):
@@ -226,19 +229,19 @@ def thread_solid(major_d, pitch, length, depth):
         pts.append((r * math.cos(th), r * math.sin(th)))
     cs = CrossSection([pts])
     turns = length / pitch
-    return Manifold.extrude(cs, length, int(turns * 36), turns * 360.0)
+    return Manifold.extrude(cs, length, int(turns * 24), turns * 360.0)
 
 def part_D():
     boss_d, boss_h = 32.0, 20.0
-    tongue_t, tongue_w, tongue_h = LUG_GAP - 0.6, 30.0, 34.0
+    tongue_t, tongue_w, tongue_h = LUG_GAP - 0.6, 2 * LUG_R, 19.0 + LUG_R
     boss = cyl_z(0, 0, 0, boss_d, boss_h)
     # raccordo verso la linguetta
     neck = Manifold.hull(cyl_z(0, 0, boss_h - 0.01, boss_d, 0.01) +
                          box(-tongue_t / 2, -tongue_w / 2, boss_h + 8, tongue_t, tongue_w, 0.01))
-    tongue = box(-tongue_t / 2, -tongue_w / 2, boss_h + 8, tongue_t, tongue_w, tongue_h - 15) \
-        + cyl_x(-tongue_t / 2, 0, boss_h + 8 + tongue_h - 15, tongue_w, tongue_t)
+    tongue = box(-tongue_t / 2, -tongue_w / 2, boss_h + 8, tongue_t, tongue_w, tongue_h - LUG_R) \
+        + cyl_x(-tongue_t / 2, 0, boss_h + 8 + tongue_h - LUG_R, tongue_w, tongue_t)
     d = boss + neck + tongue
-    d = d - cyl_x(-tongue_t / 2 - 1, 0, boss_h + 8 + tongue_h - 15, M6, tongue_t + 2)
+    d = d - cyl_x(-tongue_t / 2 - 1, 0, boss_h + 8 + tongue_h - LUG_R, M6, tongue_t + 2)
     # filetto femmina: si sottrae una vite leggermente maggiorata
     depth = 0.62 * THREAD_PITCH
     screw = thread_solid(THREAD_MAJOR + THREAD_CLR, THREAD_PITCH, boss_h - 2 + 1, depth).translate([0, 0, -1])
@@ -267,12 +270,15 @@ def part_T():
 
 if __name__ == "__main__":
     parts = {
-        "A_frontale.stl": part_A(),
+        # Il progetto usa x a destra, y in alto, z verso il retro (vista frontale): e' un sistema
+        # "sinistrorso", quindi ogni pezzo va riflesso una volta per avere l'oggetto reale.
+        # A e T: riflessione in x (vetro sul piatto). B: riflessione in z (retro sul piatto).
+        "A_frontale.stl": part_A().mirror([1, 0, 0]),
         "B_posteriore.stl": part_B().mirror([0, 0, 1]).translate([0, 0, DEPTH]),   # retro sul piatto
         "C_piastra_asta.stl": part_C(),
         "D_snodo_5-8.stl": part_D(),
         "E_pomello_M6.stl": part_E(),
-        "T_prova_misure.stl": part_T(),
+        "T_prova_misure.stl": part_T().mirror([1, 0, 0]),
     }
     for name, m in parts.items():
         t = save(m, name)

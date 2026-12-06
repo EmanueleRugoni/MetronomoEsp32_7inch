@@ -13,7 +13,7 @@ Ingombro: **186,8 x 159,8 x 24,8 mm**, più l'attacco. Tutti i pezzi entrano nel
 | `T_prova_misure.stl` | cornice di prova, ~45 min | così com'è | **da stampare per prima**: verifica schermo e PCB |
 | `A_frontale.stl` | cornice frontale + griglia altoparlante | vetro sul piatto | senza supporti |
 | `B_posteriore.stl` | guscio posteriore | retro sul piatto | senza supporti |
-| `C_piastra_asta.stl` | piastra con alette di snodo | piastra sul piatto | 4 perimetri |
+| `C_piastra_asta.stl` | piastra con alette di snodo | piastra sul piatto | 4 perimetri; l'asse dello snodo è 10 mm sotto il centro della piastra |
 | `D_snodo_5-8.stl` | snodo con filetto femmina 5/8" | filetto in verticale | 4–5 perimetri, layer 0,12–0,16 |
 | `E_pomello_M6.stl` | pomello con sede per dado M6 | così com'è | |
 
@@ -44,6 +44,12 @@ Poi esegui: `pip install manifold3d trimesh numpy && python3 build_case.py`. Per
 4. **Fili:** saldali direttamente sullo sniffer e sul DAC (oppure usa connettori a 90°). Lo spazio dietro il PCB è di 12 mm.
 5. Chiudi con le 4 viti M3 x 16. La presa USB-C resta accessibile sul lato sinistro.
 6. Avvita la piastra al retro, monta lo snodo tra le alette col bullone M6 e il pomello, poi avvita lo snodo sull'asta.
+
+## Inclinazione
+Verificata sul modello: lo schermo si inclina all'indietro (verso l'alto) fino a **90°** e in avanti fino a **10°**, senza urti. Si blocca stringendo il pomello.
+
+## Modello SketchUp
+`Case_Metronomo_CrowPanel7.skp`: modello nativo con livelli e 4 scene (fronte, retro e snodo, interno, solo pezzi da stampare). Il filetto 5/8" è semplificato come foro liscio; i file da stampare restano gli STL.
 
 ## Controlli fatti
 - Nessuna interferenza fra case e pannello, LCD, connettori, altoparlante, DAC, sniffer, spina USB-C e spina jack (verifica volumetrica nel modello).

@@ -31,16 +31,16 @@ def scene(items, name, elev, azim, title, size=(1400, 1000)):
 
 # ---------------- pezzi in coordinate del case ----------------
 A = tri(bc.part_A()); B = tri(bc.part_B())
-Cv, Cf = tri(bc.part_C()); Cv = xf(Cv, t=(bc.MCX, bc.MCY, bc.DEPTH))
-HINGE_Z_LOCAL = 4 + 30 - 15
+Cv, Cf = tri(bc.part_C()); Cv = xf(Cv, t=(bc.MCX, bc.HINGE_Y, bc.DEPTH))
+HINGE_Z_LOCAL = 5 + bc.HINGE
 Dv, Df = tri(bc.part_D())
 Rx = [[1, 0, 0], [0, 0, 1], [0, -1, 0]]                 # z locale -> y del case
-tongue_hole = 20 + 8 + 34 - 15
-Dv = xf(Dv, Rx, (bc.MCX, bc.MCY - tongue_hole, bc.DEPTH + HINGE_Z_LOCAL))
+tongue_hole = 20 + 8 + 19
+Dv = xf(Dv, Rx, (bc.MCX, bc.HINGE_Y - tongue_hole, bc.DEPTH + HINGE_Z_LOCAL))
 Ev, Ef = tri(bc.part_E())
 Ry = [[0, 0, 1], [0, 1, 0], [-1, 0, 0]]                 # asse z locale -> asse x del case
-Ev = xf(Ev, Ry, (bc.MCX + bc.LUG_GAP / 2 + bc.LUG_T + 0.5, bc.MCY, bc.DEPTH + HINGE_Z_LOCAL))
-pole = tri(bc.cyl_z(0, 0, 0, 16, 90)); Pv = xf(pole[0], Rx, (bc.MCX, bc.MCY - tongue_hole - 88, bc.DEPTH + HINGE_Z_LOCAL)); Pf = pole[1]
+Ev = xf(Ev, Ry, (bc.MCX + bc.LUG_GAP / 2 + bc.LUG_T + 0.5, bc.HINGE_Y, bc.DEPTH + HINGE_Z_LOCAL))
+pole = tri(bc.cyl_z(0, 0, 0, 16, 90)); Pv = xf(pole[0], Rx, (bc.MCX, bc.HINGE_Y - tongue_hole - 88, bc.DEPTH + HINGE_Z_LOCAL)); Pf = pole[1]
 
 lcx = bc.PCB_X0 + bc.PCB_W / 2; lcy = bc.PCB_Y0 + bc.PCB_H / 2
 PCB = tri(box(bc.PCB_X0, bc.PCB_Y0, bc.Z_PCB_F, bc.PCB_W, bc.PCB_H, bc.PCB_T))
