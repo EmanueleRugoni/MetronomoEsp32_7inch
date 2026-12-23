@@ -37,6 +37,7 @@ void loadSong(const Song& s) {
   applySig(s.sig, s.acc);
   P.songId = s.id;
   P.songName = s.name;
+  mtxTitleReq(s.name);       // la matrice fa scorrere il titolo
 }
 
 void loadSongId(uint32_t id) {
@@ -95,8 +96,13 @@ void stateJson(JsonDocument& d) {
   d["song"]    = P.songName;
   d["songId"]  = P.songId;
   d["sound"]   = SOUND_NAMES[S.sound];
-  d["output"]  = OUT_NAMES[S.outMode];
-  d["outMode"] = (int)S.outMode;
+  d["output"]  = outputName();
+  d["spk"]     = (bool)S.spkOn;
+  d["dac"]     = (bool)S.dacOn;
+  d["lineOut"] = (bool)LINE_OUT;
+  d["mtx"]     = MC.on;
+  d["msub"]    = MC.subs;
+  d["mtxState"] = matrixStatusName();
   d["volume"]  = (int)S.volume;
   if (P.pl >= 0 && P.pl < (int)lib.playlists.size()) {
     d["playlist"]   = lib.playlists[P.pl].name;

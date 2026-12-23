@@ -17,11 +17,57 @@
 
 struct Sig { const char* label; uint8_t beats; const char* acc; };
 const Sig SIGS[] = {
-  {"2/4", 2, "21"},          {"3/4", 3, "211"},          {"4/4", 4, "2111"},
-  {"5/4", 5, "21111"},       {"6/8", 6, "211211"},       {"7/8", 7, "2121211"},
-  {"9/8", 9, "211211211"},   {"12/8", 12, "211211211211"},
+  {"2/4", 2, "21"},
+  {"3/4", 3, "211"},
+  {"4/4", 4, "2111"},
+  {"5/4", 5, "21111"},
+  {"6/8", 6, "211211"},
+  {"7/8", 7, "2121211"},
+  {"9/8", 9, "211211211"},
+  {"12/8", 12, "211211211211"},
+  {"1/4", 1, "2"},
+  {"6/4", 6, "211111"},
+  {"7/4", 7, "2111111"},
+  {"8/4", 8, "21111111"},
+  {"9/4", 9, "211111111"},
+  {"10/4", 10, "2111111111"},
+  {"11/4", 11, "21111111111"},
+  {"12/4", 12, "211111111111"},
+  {"1/8", 1, "2"},
+  {"2/8", 2, "21"},
+  {"3/8", 3, "211"},
+  {"4/8", 4, "2111"},
+  {"5/8", 5, "21111"},
+  {"8/8", 8, "21111111"},
+  {"10/8", 10, "2111111111"},
+  {"11/8", 11, "21111111111"},
+  {"1/2", 1, "2"},
+  {"2/2", 2, "21"},
+  {"3/2", 3, "211"},
+  {"4/2", 4, "2111"},
+  {"5/2", 5, "21111"},
+  {"6/2", 6, "211111"},
+  {"7/2", 7, "2111111"},
+  {"8/2", 8, "21111111"},
+  {"9/2", 9, "211111111"},
+  {"10/2", 10, "2111111111"},
+  {"11/2", 11, "21111111111"},
+  {"12/2", 12, "211111111111"},
+  {"1/16", 1, "2"},
+  {"2/16", 2, "21"},
+  {"3/16", 3, "211"},
+  {"4/16", 4, "2111"},
+  {"5/16", 5, "21111"},
+  {"6/16", 6, "211111"},
+  {"7/16", 7, "2111111"},
+  {"8/16", 8, "21111111"},
+  {"9/16", 9, "211111111"},
+  {"10/16", 10, "2111111111"},
+  {"11/16", 11, "21111111111"},
+  {"12/16", 12, "211111111111"}
 };
 const uint8_t SIG_COUNT   = sizeof(SIGS) / sizeof(SIGS[0]);
+const uint8_t SIG_QUICK   = 8;     // misure del tocco rapido; le altre si inseriscono a mano (pressione lunga)
 const uint8_t DEFAULT_SIG = 2;
 
 uint8_t sigFromLabel(const String& l) {
@@ -54,10 +100,28 @@ struct Library {
   }
   Song* byId(uint32_t id) { int i = indexOf(id); return i < 0 ? nullptr : &songs[i]; }
 
+  // ordine "naturale": i numeri contano per valore (2 prima di 10), cosi' "1 Titolo", "2a ...", "10 ..." seguono la scaletta
+  static int natCmp(const String& a, const String& b) {
+    size_t i = 0, j = 0;
+    while (i < a.length() && j < b.length()) {
+      char c = a[i], d = b[j];
+      if (isdigit(c) && isdigit(d)) {
+        unsigned long x = 0, y = 0;
+        while (i < a.length() && isdigit(a[i])) x = x * 10 + (a[i++] - '0');
+        while (j < b.length() && isdigit(b[j])) y = y * 10 + (b[j++] - '0');
+        if (x != y) return x < y ? -1 : 1;
+      } else {
+        c = tolower(c); d = tolower(d);
+        if (c != d) return c < d ? -1 : 1;
+        i++; j++;
+      }
+    }
+    return (int)(a.length() - i) - (int)(b.length() - j);
+  }
+
   void sortSongs() {
-    std::sort(songs.begin(), songs.end(), [](const Song& a, const Song& b) {
-      String x = a.name, y = b.name; x.toLowerCase(); y.toLowerCase();
-      return x.compareTo(y) < 0;
+    std::stable_sort(songs.begin(), songs.end(), [](const Song& a, const Song& b) {
+      return natCmp(a.name, b.name) < 0;
     });
   }
 
@@ -142,24 +206,35 @@ struct Library {
     return true;
   }
 
-  bool load() {
-    File f = LittleFS.open("/library.json", "r");
+  bool loadFile(const char* path) {
+    File f = LittleFS.open(path, "r");
     if (!f) return false;
     JsonDocument doc;
     DeserializationError err = deserializeJson(doc, f);
     f.close();
-    if (err) return false;
-    return fromJson(doc);
+    return !err && fromJson(doc);
   }
 
+  // true se esiste almeno un file di libreria (anche illeggibile): in quel caso NON si ricrea quella di esempio
+  static bool hasFiles() { return LittleFS.exists("/library.json") || LittleFS.exists("/library.bak"); }
+
+  // legge la libreria; se il file principale e' rovinato usa la copia di sicurezza
+  bool load() { return loadFile("/library.json") || loadFile("/library.bak"); }
+
+  // scrittura sicura: file temporaneo + copia di sicurezza, cosi' un reset durante il salvataggio non perde nulla
   bool save() {
     JsonDocument doc;
     toJson(doc);
-    File f = LittleFS.open("/library.json", "w");
+    File f = LittleFS.open("/library.tmp", "w");
     if (!f) return false;
-    serializeJson(doc, f);
+    size_t n = serializeJson(doc, f);
     f.close();
-    return true;
+    if (n == 0) { LittleFS.remove("/library.tmp"); return false; }
+    if (LittleFS.exists("/library.json")) {
+      LittleFS.remove("/library.bak");
+      LittleFS.rename("/library.json", "/library.bak");
+    }
+    return LittleFS.rename("/library.tmp", "/library.json");
   }
 
   void seed() {   // libreria di esempio al primo avvio

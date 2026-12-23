@@ -9,11 +9,18 @@
 #include <lgfx/v1/platforms/esp32s3/Panel_RGB.hpp>
 #include <lgfx/v1/platforms/esp32s3/Bus_RGB.hpp>
 
+// Panel_RGB con accesso in lettura alle righe del framebuffer (per lo schermo remoto della pagina web)
+struct Panel_RGB_X : public lgfx::Panel_RGB {
+  const uint16_t* fbRow(int y) const { return _lines_buffer ? (const uint16_t*)_lines_buffer[y] : nullptr; }
+};
+
 class LGFX : public lgfx::LGFX_Device {
 public:
   lgfx::Bus_RGB     _bus;
-  lgfx::Panel_RGB   _panel;
+  Panel_RGB_X       _panel;
   lgfx::Touch_GT911 _touch;
+
+  const uint16_t* fbRow(int y) const { return _panel.fbRow(y); }
 
   LGFX() {
     {

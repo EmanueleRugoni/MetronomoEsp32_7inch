@@ -5,21 +5,26 @@
 
 // ---- Wi-Fi (prova le reti in ordine; se nessuna risponde
 //      il pannello crea una sua rete "Metronomo") ----
-#define WIFI_SSID_1   "GS 2,4 Ghz"
+#define WIFI_SSID_1   "NOME_RETE_1"
 #define WIFI_PASS_1   "LA_TUA_PASSWORD"
-#define WIFI_SSID_2   "VodafoneER"
+#define WIFI_SSID_2   "NOME_RETE_2"
 #define WIFI_PASS_2   "LA_TUA_PASSWORD"
 #define WIFI_TIMEOUT_MS 10000
 
 #define AP_SSID       "Metronomo"
 #define AP_PASS       "metronomo"      // almeno 8 caratteri
 #define MDNS_NAME     "metronomo"      // -> http://metronomo.local
-#define ONLINE_URL    "https://emanuelerugoni.github.io/MetronomoEsp32_7inch/"
 
-// ---- Libreria da GitHub: all'avvio il pannello scarica docs/library.json
-//      (pubblicata dalla pagina web) e la usa se e' cambiata ----
-#define GITHUB_SYNC     1
-#define GITHUB_LIB_URL  "https://raw.githubusercontent.com/EmanueleRugoni/MetronomoEsp32_7inch/main/docs/library.json"
+// ---- Foglio Google "Metronomo - Brani e Playlist": brani, BPM e playlist.
+//      LIBRERIA > DOWNLOAD CLOUD scarica brani, BPM e playlist dal foglio; UPLOAD CLOUD li carica sul foglio.
+//      Il foglio deve essere condiviso come "Chiunque abbia il link: Visualizzatore".
+#define SHEET_SYNC      1
+#define SHEET_ID        "ID_DEL_TUO_FOGLIO"
+#define SHEET_GID       "0"        // prima scheda del foglio
+#define SHEET_EDIT_URL  "https://docs.google.com/spreadsheets/d/" SHEET_ID "/edit"
+//      UPLOAD CLOUD scrive sul foglio tramite una "Web App" di Google Apps Script (vedi tools/apps_script_upload.gs).
+//      Incolla qui l'indirizzo della Web App (.../exec), oppure impostalo dalla pagina web del pannello (sezione Foglio Google).
+#define SHEET_UPLOAD_URL ""
 
 // ---- Audio: amplificatore NS4168 sul connettore SPK ----
 #define I2S_BCLK      42
@@ -36,7 +41,11 @@
 #define LO_BCLK         12
 #define LO_LRCK         10
 #define LO_DOUT         11
-#define LINE_OUT_LEVEL  80       // livello fisso in %: il volume si regola sul mixer
+#define LINE_OUT_LEVEL  100      // livello massimo del DAC in %; il volume si regola da IMPOSTAZIONI
+
+// ---- Matrice esterna Bluetooth (ESP32-C3 + MAX7219 4x8x8, firmware in matrix_c3/) ----
+//      Replica battere e levare; si accende/spegne da IMPOSTAZIONI.
+#define MATRIX_BLE      1        // 0 = nessun Bluetooth sul pannello
 
 // ---- Display ----
 #define PIN_BACKLIGHT 2
