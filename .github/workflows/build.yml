@@ -11,6 +11,9 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      # platformio.ini usa C:/pio/packages (percorso Windows): su GitHub serve quello di Linux
+      PLATFORMIO_PACKAGES_DIR: /home/runner/.platformio/packages
     steps:
       - uses: actions/checkout@v4
 
