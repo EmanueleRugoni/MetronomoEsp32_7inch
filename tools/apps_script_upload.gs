@@ -7,10 +7,10 @@
 //   2. Distribuisci > Nuova distribuzione > tipo "App web"
 //        Esegui come: Me      Chi ha accesso: Chiunque
 //   3. Copia l'URL che finisce con /exec e incollalo nella pagina web del pannello
-//      (http://metronomo.local > Foglio Google > Indirizzo Apps Script) oppure in config.h (SHEET_UPLOAD_URL).
+//      (http://metronomo.local > Foglio Google > Indirizzo Apps Script) oppure in secrets.h (SHEET_UPLOAD_URL).
 //  Chi conosce l'URL puo' scrivere nel foglio: non condividerlo.
 // ============================================================
-const SHEET_ID = 'ID_DEL_TUO_FOGLIO';
+const SHEET_ID = 'ID_DEL_TUO_FOGLIO';   // metti il tuo ID solo nella copia incollata in Apps Script
 const SHEET_GID = 0;   // scheda da riscrivere
 
 function doPost(e) {

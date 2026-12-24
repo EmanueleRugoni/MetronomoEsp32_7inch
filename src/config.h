@@ -1,14 +1,18 @@
 #pragma once
+// Reti Wi-Fi, ID del foglio e indirizzo Apps Script stanno in secrets.h (escluso da Git).
+// Se manca, si compila con i valori di esempio.
+#if __has_include("secrets.h")
+#include "secrets.h"
+#else
+#warning "Manca src/secrets.h: copia secrets.example.h e compilalo. Uso i valori di esempio."
+#include "secrets.example.h"
+#endif
 // ============================================================
 //  CONFIGURAZIONE - Metronomo CrowPanel 7" (DIS08070H V3.0)
 // ============================================================
 
 // ---- Wi-Fi (prova le reti in ordine; se nessuna risponde
 //      il pannello crea una sua rete "Metronomo") ----
-#define WIFI_SSID_1   "NOME_RETE_1"
-#define WIFI_PASS_1   "LA_TUA_PASSWORD"
-#define WIFI_SSID_2   "NOME_RETE_2"
-#define WIFI_PASS_2   "LA_TUA_PASSWORD"
 #define WIFI_TIMEOUT_MS 10000
 
 #define AP_SSID       "Metronomo"
@@ -19,12 +23,10 @@
 //      LIBRERIA > DOWNLOAD CLOUD scarica brani, BPM e playlist dal foglio; UPLOAD CLOUD li carica sul foglio.
 //      Il foglio deve essere condiviso come "Chiunque abbia il link: Visualizzatore".
 #define SHEET_SYNC      1
-#define SHEET_ID        "ID_DEL_TUO_FOGLIO"
 #define SHEET_GID       "0"        // prima scheda del foglio
 #define SHEET_EDIT_URL  "https://docs.google.com/spreadsheets/d/" SHEET_ID "/edit"
 //      UPLOAD CLOUD scrive sul foglio tramite una "Web App" di Google Apps Script (vedi tools/apps_script_upload.gs).
-//      Incolla qui l'indirizzo della Web App (.../exec), oppure impostalo dalla pagina web del pannello (sezione Foglio Google).
-#define SHEET_UPLOAD_URL ""
+//      Scrivi l'indirizzo della Web App (.../exec) in SHEET_UPLOAD_URL di secrets.h, oppure impostalo dalla pagina web del pannello (sezione Foglio Google).
 
 // ---- Audio: amplificatore NS4168 sul connettore SPK ----
 #define I2S_BCLK      42

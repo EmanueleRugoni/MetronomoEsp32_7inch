@@ -2,3 +2,7 @@
 .vscode/
 *.zip
 __pycache__/
+
+# File con dati privati
+src/secrets.h
+tools/apps_script_upload.privato.gs
